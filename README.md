@@ -1,6 +1,6 @@
 # AI Nyhedsoverblik – Cloudflare Worker + PWA
 
-En installérbar PWA, der automatisk henter og prioriterer 3–5 aktuelle AI-nyheder. Danske kilder vises først, og alle kort linker direkte til originalartiklen.
+En installérbar PWA, der automatisk henter og prioriterer aktuelle AI-nyheder. De fem vigtigste vises først, og knappen kan bruges gentagne gange til at vise fem yderligere historier ad gangen, indtil der ikke er flere relevante historier. Danske kilder prioriteres, og alle kort linker direkte til originalartiklen.
 
 ## Sådan virker den
 

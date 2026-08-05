@@ -1,0 +1,15 @@
+{
+  "name": "AI Nyhedsoverblik",
+  "short_name": "AI Nyt",
+  "description": "De vigtigste AI-nyheder med danske kilder først.",
+  "lang": "da-DK",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f0e8",
+  "theme_color": "#0b211b",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

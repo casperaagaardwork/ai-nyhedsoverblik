@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b211b" />
+    <meta name="description" content="De vigtigste AI-nyheder fra det seneste døgn – med danske kilder først og direkte links til originalartiklerne." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <title>AI Nyhedsoverblik</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="AI Nyhedsoverblik, forsiden">
+        <span class="brand-mark">AI</span>
+        <span>Nyhedsoverblik</span>
+      </a>
+      <button id="install-button" class="install-button" hidden>Installér app</button>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">OPDATERES AUTOMATISK</p>
+        <h1 id="page-title">Det seneste døgn i <span>kunstig intelligens</span></h1>
+        <p class="intro">De 3–5 største AI-nyheder, udvalgt med danske kilder først. Hver historie linker direkte til originalartiklen.</p>
+        <div class="meta-row">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="updated">Henter de seneste nyheder…</span>
+        </div>
+      </section>
+
+      <section class="news-section" aria-labelledby="news-heading">
+        <div class="section-heading">
+          <h2 id="news-heading">Dagens overblik</h2>
+          <span id="count" class="count">—</span>
+        </div>
+        <div id="news-list" class="news-grid" aria-live="polite">
+          <article class="news-card skeleton"></article>
+          <article class="news-card skeleton"></article>
+          <article class="news-card skeleton"></article>
+        </div>
+        <div class="load-more-wrap">
+          <button id="load-more-button" class="load-more-button" type="button" aria-controls="news-list" hidden>
+            Vis 5 nyheder mere
+          </button>
+        </div>
+        <div id="error" class="error" hidden>
+          <p>Nyhederne kunne ikke hentes lige nu.</p>
+          <button id="retry-button">Prøv igen</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Kilderne tilhører de respektive medier. Overblikket henter åbne RSS-feeds og linker til originalartiklerne.</p>
+    </footer>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
