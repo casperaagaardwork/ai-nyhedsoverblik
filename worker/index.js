@@ -59,9 +59,13 @@ async function collectNews() {
 
   const unique = deduplicate(all);
   const now = Date.now();
-  let recent = unique.filter((item) => now - Date.parse(item.publishedAt) <= 30 * 60 * 60 * 1000);
+  let recent = unique.filter((item) => now - Date.parse(item.publishedAt) <= 24 * 60 * 60 * 1000);
   if (recent.length < 3) {
-    recent = unique.filter((item) => now - Date.parse(item.publishedAt) <= 72 * 60 * 60 * 1000);
+    const fallback = unique.filter((item) => {
+      const age = now - Date.parse(item.publishedAt);
+      return age > 24 * 60 * 60 * 1000 && age <= 48 * 60 * 60 * 1000;
+    });
+    recent.push(...fallback.slice(0, 3 - recent.length));
   }
 
   recent.forEach((item) => {
@@ -181,11 +185,14 @@ function validArticleUrl(value) {
 }
 
 function deduplicate(items) {
-  const seen = new Set();
+  const seenUrls = new Set();
+  const seenTitles = new Set();
   return items.filter((item) => {
-    const key = item.url.replace(/[?#].*$/, "").replace(/\/$/, "").toLowerCase();
-    if (!key || seen.has(key)) return false;
-    seen.add(key);
+    const urlKey = item.url.replace(/[?#].*$/, "").replace(/\/$/, "").toLowerCase();
+    const titleKey = item.title.toLowerCase().replace(/[^a-z0-9æøå]+/g, " ").trim();
+    if (!urlKey || !titleKey || seenUrls.has(urlKey) || seenTitles.has(titleKey)) return false;
+    seenUrls.add(urlKey);
+    seenTitles.add(titleKey);
     return true;
   });
 }
