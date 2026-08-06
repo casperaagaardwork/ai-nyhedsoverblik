@@ -1,5 +1,5 @@
-const STATIC_CACHE = "ai-nyt-static-v1";
-const NEWS_CACHE = "ai-nyt-news-v1";
+const STATIC_CACHE = "ai-nyt-static-v5";
+const NEWS_CACHE = "ai-nyt-news-v5";
 const STATIC_FILES = ["/", "/styles.css", "/app.js", "/manifest.webmanifest", "/offline.html", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

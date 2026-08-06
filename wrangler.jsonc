@@ -2,7 +2,10 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "ai-nyhedsoverblik",
   "main": "./worker/index.js",
-  "compatibility_date": "2026-08-05",
+  "compatibility_date": "2026-08-06",
+  "ai": {
+    "binding": "AI"
+  },
   "assets": {
     "directory": "./public/",
     "binding": "ASSETS",

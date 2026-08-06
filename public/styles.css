@@ -14,7 +14,8 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; background: var(--paper); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; overflow-x: hidden; background: var(--paper); }
 a { color: inherit; }
 button { font: inherit; }
 
@@ -30,7 +31,7 @@ button { font: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 750; letter-spacing: -.02em; }
 .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--lime); color: var(--dark-green); font-size: 15px; font-weight: 900; }
-.install-button, .error button { border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer; background: var(--lime); color: var(--dark-green); font-weight: 800; }
+.install-button, .error button { min-height: 44px; border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer; background: var(--lime); color: var(--dark-green); font-weight: 800; }
 
 .hero {
   padding: clamp(54px, 9vw, 112px) clamp(20px, 8vw, 120px) clamp(48px, 7vw, 86px);
@@ -57,15 +58,32 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp
 .source { font-weight: 850; color: var(--green); }
 .date { color: var(--muted); font-size: 13px; }
 .danish-badge { width: fit-content; padding: 4px 8px; border-radius: 999px; background: #e0f3ea; color: #245f4d; font-size: 11px; font-weight: 800; }
+.older-badge { width: fit-content; padding: 4px 8px; border-radius: 999px; background: #ece8dc; color: #655f52; font-size: 11px; font-weight: 800; }
+.ai-summary-badge, .rss-summary-badge { width: fit-content; padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+.ai-summary-badge { background: #e8e0ff; color: #563a92; }
+.rss-summary-badge { background: #e6edf1; color: #425965; }
 .story h3 { margin: 0 0 12px; max-width: 780px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(24px, 3vw, 34px); font-weight: 550; line-height: 1.12; letter-spacing: -.025em; }
 .story p { margin: 0; max-width: 800px; color: #46564f; font-size: 16px; line-height: 1.65; }
 .article-link { white-space: nowrap; align-self: center; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--green); font-size: 14px; font-weight: 850; }
 .article-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .article-link::after { content: "↗"; font-size: 18px; }
+.load-more-wrap { max-width: 1180px; margin: 28px auto 0; display: flex; justify-content: center; }
+.load-more-button { min-height: 48px; border: 1px solid var(--green); border-radius: 999px; padding: 13px 22px; cursor: pointer; background: transparent; color: var(--green); font-weight: 850; transition: background .2s ease, color .2s ease; }
+.load-more-button:hover { background: var(--green); color: white; }
+.load-more-button:focus-visible { outline: 3px solid rgba(11,107,79,.28); outline-offset: 3px; }
 .skeleton { min-height: 180px; border-color: transparent; background: linear-gradient(100deg, #ebe8df 20%, #f8f5ed 45%, #ebe8df 70%); background-size: 300% 100%; animation: shimmer 1.3s infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .error { max-width: 1180px; margin: 20px auto; padding: 28px; text-align: center; border: 1px solid #d6a8a8; border-radius: 16px; background: #fff3f1; }
 footer { padding: 28px 20px 40px; text-align: center; color: var(--muted); font-size: 13px; }
+
+.install-dialog { width: min(560px, calc(100% - 28px)); border: 0; border-radius: 20px; padding: 30px; background: var(--card); color: var(--ink); box-shadow: 0 24px 80px rgba(0,0,0,.25); }
+.install-dialog::backdrop { background: rgba(4,18,14,.68); backdrop-filter: blur(3px); }
+.install-dialog .eyebrow { color: var(--green); margin-bottom: 10px; }
+.install-dialog h2 { padding-right: 34px; font-size: clamp(28px, 5vw, 38px); }
+.install-steps { margin: 22px 0; color: #46564f; line-height: 1.55; }
+.install-steps p { margin: 0 0 14px; }
+.dialog-close { position: absolute; top: 14px; right: 16px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 30px; line-height: 1; }
+.dialog-done { width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: var(--green); color: white; cursor: pointer; font-weight: 850; }
 
 @media (max-width: 800px) {
   .news-card { grid-template-columns: 1fr; gap: 18px; }
@@ -73,9 +91,31 @@ footer { padding: 28px 20px 40px; text-align: center; color: var(--muted); font-
   .article-link { align-self: start; }
   .hero::after { opacity: .55; }
 }
-@media (max-width: 480px) {
-  .site-header { padding-inline: 16px; }
-  .brand { font-size: 14px; }
-  .install-button { padding: 9px 12px; font-size: 13px; }
+@media (max-width: 600px) {
+  .site-header { min-height: 68px; padding: max(12px, env(safe-area-inset-top)) 14px 12px; gap: 10px; }
+  .brand { min-width: 0; gap: 9px; font-size: 14px; }
+  .brand-mark { flex: 0 0 auto; width: 36px; height: 36px; }
+  .install-button { flex: 0 0 auto; min-height: 42px; padding: 8px 12px; font-size: 13px; }
+  .hero { padding: 44px 18px 52px; }
+  .hero::after { right: -270px; bottom: -280px; }
+  .eyebrow { margin-bottom: 14px; font-size: 11px; }
+  h1 { font-size: clamp(40px, 13vw, 58px); line-height: 1; }
+  .intro { margin: 22px 0 20px; font-size: 16px; line-height: 1.5; }
+  .meta-row { align-items: flex-start; font-size: 13px; line-height: 1.4; }
+  .live-dot { flex: 0 0 auto; margin-top: 5px; }
+  .news-section { padding: 36px 14px 64px; }
+  .section-heading { align-items: flex-end; gap: 12px; margin-bottom: 18px; padding: 0 4px 13px; }
+  h2 { font-size: 31px; }
+  .count { flex: 0 0 auto; font-size: 12px; }
+  .news-grid { gap: 12px; }
+  .news-card { gap: 16px; padding: 21px 18px; border-radius: 15px; }
+  .source-block { gap: 7px; }
+  .story h3 { margin-bottom: 10px; overflow-wrap: anywhere; font-size: 26px; line-height: 1.13; }
+  .story p { font-size: 15px; line-height: 1.58; }
+  .article-link { width: 100%; min-height: 44px; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); }
+  .load-more-wrap { margin-top: 20px; }
+  .load-more-button { width: 100%; }
+  footer { padding: 24px 18px max(32px, env(safe-area-inset-bottom)); line-height: 1.5; }
+  .install-dialog { padding: 26px 20px 20px; border-radius: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
