@@ -1,6 +1,6 @@
-const STATIC_CACHE = "ai-nyt-static-v6";
+const STATIC_CACHE = "ai-nyt-static-v7";
 const NEWS_CACHE = "ai-nyt-news-v6";
-const STATIC_FILES = ["/", "/styles.css", "/app.js", "/manifest.webmanifest", "/offline.html", "/icons/icon-192.png", "/icons/icon-512.png"];
+const STATIC_FILES = ["/", "/styles.css", "/app.js", "/manifest.webmanifest", "/offline.html", "/icons/icon-lime-180.png", "/icons/icon-lime-192.png", "/icons/icon-lime-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(STATIC_CACHE).then((cache) => cache.addAll(STATIC_FILES)));
