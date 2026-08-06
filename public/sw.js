@@ -1,4 +1,4 @@
-const STATIC_CACHE = "ai-nyt-static-v7";
+const STATIC_CACHE = "ai-nyt-static-v8";
 const NEWS_CACHE = "ai-nyt-news-v6";
 const STATIC_FILES = ["/", "/styles.css", "/app.js", "/manifest.webmanifest", "/offline.html", "/icons/icon-lime-180.png", "/icons/icon-lime-192.png", "/icons/icon-lime-512.png"];
 

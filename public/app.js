@@ -8,20 +8,34 @@ const loadMoreButton = document.querySelector("#load-more-button");
 const installDialog = document.querySelector("#install-dialog");
 const closeInstallDialog = document.querySelector("#close-install-dialog");
 const installDialogDone = document.querySelector("#install-dialog-done");
+const pullToRefresh = document.querySelector("#pull-to-refresh");
+const pullToRefreshText = document.querySelector("#pull-to-refresh-text");
 const PAGE_SIZE = 5;
+const PULL_THRESHOLD = 72;
 let newsItems = [];
 let nextOffset = 0;
 let hasMore = false;
 let loadingMore = false;
+let loadingNews = false;
+let hiddenAt = 0;
+let pullStartY = 0;
+let pullStartX = 0;
+let pullDistance = 0;
+let trackingPull = false;
 let installPrompt;
 
-async function loadNews() {
+async function loadNews({ showSkeleton = true } = {}) {
+  if (loadingNews) return;
+  loadingNews = true;
   errorBox.hidden = true;
   loadMoreButton.hidden = true;
-  newsItems = [];
-  nextOffset = 0;
-  hasMore = false;
-  list.innerHTML = '<article class="news-card skeleton"></article><article class="news-card skeleton"></article><article class="news-card skeleton"></article>';
+  updated.textContent = "Opdaterer nyheder…";
+  if (showSkeleton) {
+    newsItems = [];
+    nextOffset = 0;
+    hasMore = false;
+    list.innerHTML = '<article class="news-card skeleton"></article><article class="news-card skeleton"></article><article class="news-card skeleton"></article>';
+  }
 
   try {
     const data = await fetchNewsPage(0);
@@ -39,11 +53,16 @@ async function loadNews() {
     updated.textContent = "Kunne ikke opdatere";
     loadMoreButton.hidden = true;
     errorBox.hidden = false;
+  } finally {
+    loadingNews = false;
   }
 }
 
 async function fetchNewsPage(offset) {
-  const response = await fetch(`/api/news?offset=${offset}&limit=${PAGE_SIZE}`, { headers: { Accept: "application/json" } });
+  const response = await fetch(`/api/news?offset=${offset}&limit=${PAGE_SIZE}`, {
+    cache: "no-store",
+    headers: { Accept: "application/json" }
+  });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
@@ -119,6 +138,75 @@ loadMoreButton.addEventListener("click", async () => {
   } finally {
     loadingMore = false;
   }
+});
+
+function setPullIndicator(distance, text) {
+  const visibleDistance = Math.min(80, Math.max(0, distance * 0.55));
+  pullToRefresh.style.transform = `translate(-50%, ${visibleDistance - 70}px)`;
+  pullToRefresh.classList.toggle("ready", distance >= PULL_THRESHOLD);
+  pullToRefreshText.textContent = text;
+  pullToRefresh.setAttribute("aria-hidden", distance > 0 ? "false" : "true");
+}
+
+function finishPull() {
+  trackingPull = false;
+  pullDistance = 0;
+  pullToRefresh.classList.remove("ready");
+  pullToRefresh.style.transform = "";
+  pullToRefresh.setAttribute("aria-hidden", "true");
+}
+
+document.addEventListener("touchstart", (event) => {
+  if (window.scrollY > 0 || event.touches.length !== 1 || loadingNews) return;
+  pullStartY = event.touches[0].clientY;
+  pullStartX = event.touches[0].clientX;
+  pullDistance = 0;
+  trackingPull = true;
+}, { passive: true });
+
+document.addEventListener("touchmove", (event) => {
+  if (!trackingPull || event.touches.length !== 1) return;
+  const deltaY = event.touches[0].clientY - pullStartY;
+  const deltaX = Math.abs(event.touches[0].clientX - pullStartX);
+  if (deltaY <= 0 || deltaX > deltaY) {
+    finishPull();
+    return;
+  }
+  event.preventDefault();
+  pullDistance = Math.min(120, deltaY * 0.65);
+  setPullIndicator(pullDistance, pullDistance >= PULL_THRESHOLD ? "Slip for at opdatere" : "Træk ned for at opdatere");
+}, { passive: false });
+
+document.addEventListener("touchend", async () => {
+  if (!trackingPull) return;
+  const shouldRefresh = pullDistance >= PULL_THRESHOLD;
+  if (!shouldRefresh) {
+    finishPull();
+    return;
+  }
+  trackingPull = false;
+  pullToRefresh.classList.add("refreshing");
+  setPullIndicator(PULL_THRESHOLD, "Opdaterer nyheder…");
+  await loadNews({ showSkeleton: false });
+  pullToRefresh.classList.remove("refreshing");
+  finishPull();
+}, { passive: true });
+
+document.addEventListener("touchcancel", finishPull, { passive: true });
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    hiddenAt = Date.now();
+    return;
+  }
+  if (hiddenAt) {
+    hiddenAt = 0;
+    loadNews({ showSkeleton: false });
+  }
+});
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) loadNews({ showSkeleton: false });
 });
 
 window.addEventListener("beforeinstallprompt", (event) => {

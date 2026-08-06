@@ -19,6 +19,34 @@ body { margin: 0; min-height: 100vh; overflow-x: hidden; background: var(--paper
 a { color: inherit; }
 button { font: inherit; }
 
+.pull-to-refresh {
+  position: fixed;
+  z-index: 100;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px;
+  background: #16372d;
+  color: white;
+  box-shadow: 0 8px 28px rgba(0,0,0,.24);
+  font-size: 13px;
+  font-weight: 750;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -70px);
+  transition: transform .2s ease, opacity .2s ease;
+}
+.pull-to-refresh[aria-hidden="false"] { opacity: 1; transition: none; }
+.pull-spinner { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--lime); color: var(--dark-green); font-size: 17px; line-height: 1; transition: transform .2s ease; }
+.pull-to-refresh.ready .pull-spinner { transform: rotate(180deg); }
+.pull-to-refresh.refreshing .pull-spinner { animation: pull-spin .8s linear infinite; }
+@keyframes pull-spin { to { transform: rotate(360deg); } }
+
 .site-header {
   min-height: 72px;
   padding: 14px clamp(20px, 5vw, 72px);
@@ -119,4 +147,4 @@ footer { padding: 28px 20px 40px; text-align: center; color: var(--muted); font-
   footer { padding: 24px 18px max(32px, env(safe-area-inset-bottom)); line-height: 1.5; }
   .install-dialog { padding: 26px 20px 20px; border-radius: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .skeleton, .pull-to-refresh.refreshing .pull-spinner { animation: none; } }

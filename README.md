@@ -9,6 +9,8 @@ Cloudflare Workers AI skriver resuméerne på dansk ud fra overskrift og RSS-bes
 - `worker/index.js` henter RSS-feeds på serveren, filtrerer AI-historier og prioriterer aktualitet og betydning.
 - Resultatet caches i én time, så siden er hurtig og holder sig inden for Cloudflares gratis kvote.
 - `public/` indeholder selve PWA'en: design, manifest, app-ikoner, installationsknap og offline-funktion.
+- Når PWA'en åbnes igen efter at have været i baggrunden, henter den automatisk de fem øverste historier på ny.
+- På mobil kan brugeren trække ned fra toppen og slippe for at opdatere manuelt.
 - Der kræves ingen API-nøgle eller database.
 
 ## Udgiv fra GitHub via Cloudflare
