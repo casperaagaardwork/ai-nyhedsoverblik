@@ -13,7 +13,7 @@ const FEEDS = [
 
 // Højst to historier pr. kilde, men ellers så mange relevante historier som muligt.
 const MAX_RESULTS = FEEDS.length * 2;
-const CACHE_VERSION = "v5";
+const CACHE_VERSION = "v6";
 const PRIMARY_WINDOW_HOURS = 24;
 const ARCHIVE_WINDOW_HOURS = 7 * 24;
 const AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
@@ -29,16 +29,26 @@ export default {
         return json({ error: "Metoden understøttes ikke" }, 405);
       }
 
+      const requestedOffset = Number.parseInt(url.searchParams.get("offset") || "0", 10);
+      const requestedLimit = Number.parseInt(url.searchParams.get("limit") || "5", 10);
+      const offset = Math.min(MAX_RESULTS, Math.max(0, Number.isFinite(requestedOffset) ? requestedOffset : 0));
+      const limit = Math.min(5, Math.max(1, Number.isFinite(requestedLimit) ? requestedLimit : 5));
       const cache = caches.default;
-      const cacheKey = new Request(`${url.origin}/api/news?cache=${CACHE_VERSION}`, request);
+      const cacheKey = new Request(`${url.origin}/api/news?cache=${CACHE_VERSION}&offset=${offset}&limit=${limit}`, request);
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
 
       try {
-        const items = await collectNews(env);
+        const availableItems = await collectNews();
+        const page = availableItems.slice(offset, offset + limit);
+        const summarized = await addDanishAiSummaries(page, env);
+        const items = summarized.map(({ _rssText, ...item }) => item);
+        const nextOffset = offset + items.length;
         const response = json({
           updatedAt: new Date().toISOString(),
           count: items.length,
+          hasMore: nextOffset < availableItems.length,
+          nextOffset,
           items
         });
         response.headers.set("Cache-Control", "public, max-age=300, s-maxage=3600");
@@ -56,7 +66,7 @@ export default {
   }
 };
 
-async function collectNews(env) {
+async function collectNews() {
   const settled = await Promise.allSettled(FEEDS.map(fetchFeed));
   const all = settled
     .filter((result) => result.status === "fulfilled")
@@ -106,8 +116,7 @@ async function collectNews(env) {
     _rssText: item.summary
   }));
 
-  const summarized = await addDanishAiSummaries(prepared, env);
-  return summarized.map(({ _rssText, ...item }) => item);
+  return prepared;
 }
 
 async function addDanishAiSummaries(items, env) {

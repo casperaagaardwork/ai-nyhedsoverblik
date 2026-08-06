@@ -1,6 +1,6 @@
 # AI Nyhedsoverblik – Cloudflare Worker + PWA
 
-En mobiltilpasset og installérbar PWA, der automatisk henter og prioriterer aktuelle AI-nyheder. De fem vigtigste fra det seneste døgn vises først. Knappen kan derefter bruges gentagne gange til at vise fem yderligere relevante historier ad gangen fra de seneste syv dage. Danske kilder prioriteres, og alle kort linker direkte til originalartiklen.
+En mobiltilpasset og installérbar PWA, der automatisk henter og prioriterer aktuelle AI-nyheder. De fem vigtigste fra det seneste døgn hentes først. Hver gang brugeren trykker på knappen, hentes og AI-behandles højst fem yderligere relevante historier fra de seneste syv dage. Danske kilder prioriteres, og alle kort linker direkte til originalartiklen.
 
 Cloudflare Workers AI skriver resuméerne på dansk ud fra overskrift og RSS-beskrivelse. Hvert kort markeres med `AI-resumé`. Hvis AI-tjenesten eller den daglige kvote ikke er tilgængelig, fortsætter siden automatisk med et regelbaseret `RSS-resumé`.
 

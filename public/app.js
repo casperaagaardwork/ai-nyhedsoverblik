@@ -10,23 +10,26 @@ const closeInstallDialog = document.querySelector("#close-install-dialog");
 const installDialogDone = document.querySelector("#install-dialog-done");
 const PAGE_SIZE = 5;
 let newsItems = [];
-let visibleCount = PAGE_SIZE;
+let nextOffset = 0;
+let hasMore = false;
+let loadingMore = false;
 let installPrompt;
 
 async function loadNews() {
   errorBox.hidden = true;
   loadMoreButton.hidden = true;
   newsItems = [];
-  visibleCount = PAGE_SIZE;
+  nextOffset = 0;
+  hasMore = false;
   list.innerHTML = '<article class="news-card skeleton"></article><article class="news-card skeleton"></article><article class="news-card skeleton"></article>';
 
   try {
-    const response = await fetch("/api/news", { headers: { Accept: "application/json" } });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    const data = await fetchNewsPage(0);
     if (!Array.isArray(data.items) || data.items.length === 0) throw new Error("Ingen nyheder fundet");
     newsItems = data.items;
-    renderVisibleNews();
+    nextOffset = data.nextOffset ?? data.items.length;
+    hasMore = data.hasMore === true;
+    renderLoadedNews();
     const stamp = new Intl.DateTimeFormat("da-DK", { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.updatedAt));
     updated.textContent = `Senest opdateret ${stamp}`;
   } catch (error) {
@@ -39,20 +42,18 @@ async function loadNews() {
   }
 }
 
-function renderVisibleNews() {
-  const visibleItems = newsItems.slice(0, visibleCount);
-  renderNews(visibleItems);
+async function fetchNewsPage(offset) {
+  const response = await fetch(`/api/news?offset=${offset}&limit=${PAGE_SIZE}`, { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
 
-  const remaining = Math.max(0, newsItems.length - visibleItems.length);
-  count.textContent = remaining > 0
-    ? `${visibleItems.length} af ${newsItems.length} nyheder`
-    : `${visibleItems.length} nyheder`;
-
-  loadMoreButton.hidden = remaining === 0;
-  if (remaining > 0) {
-    const nextAmount = Math.min(PAGE_SIZE, remaining);
-    loadMoreButton.textContent = `Vis ${nextAmount} ${nextAmount === 1 ? "nyhed" : "nyheder"} mere`;
-  }
+function renderLoadedNews() {
+  renderNews(newsItems);
+  count.textContent = `${newsItems.length} ${newsItems.length === 1 ? "nyhed" : "nyheder"}`;
+  loadMoreButton.hidden = !hasMore;
+  loadMoreButton.disabled = false;
+  loadMoreButton.textContent = "Hent 5 nyheder mere";
 }
 
 function renderNews(items) {
@@ -97,9 +98,27 @@ function formatDate(value) {
 }
 
 retryButton.addEventListener("click", loadNews);
-loadMoreButton.addEventListener("click", () => {
-  visibleCount += PAGE_SIZE;
-  renderVisibleNews();
+loadMoreButton.addEventListener("click", async () => {
+  if (loadingMore || !hasMore) return;
+  loadingMore = true;
+  loadMoreButton.disabled = true;
+  loadMoreButton.textContent = "Henter nyheder…";
+
+  try {
+    const data = await fetchNewsPage(nextOffset);
+    const knownUrls = new Set(newsItems.map((item) => item.url));
+    const newItems = (data.items || []).filter((item) => !knownUrls.has(item.url));
+    newsItems.push(...newItems);
+    nextOffset = data.nextOffset ?? nextOffset + (data.items?.length || 0);
+    hasMore = data.hasMore === true;
+    renderLoadedNews();
+  } catch (error) {
+    console.error(error);
+    loadMoreButton.disabled = false;
+    loadMoreButton.textContent = "Prøv at hente flere igen";
+  } finally {
+    loadingMore = false;
+  }
 });
 
 window.addEventListener("beforeinstallprompt", (event) => {

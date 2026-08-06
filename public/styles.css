@@ -71,6 +71,7 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp
 .load-more-button { min-height: 48px; border: 1px solid var(--green); border-radius: 999px; padding: 13px 22px; cursor: pointer; background: transparent; color: var(--green); font-weight: 850; transition: background .2s ease, color .2s ease; }
 .load-more-button:hover { background: var(--green); color: white; }
 .load-more-button:focus-visible { outline: 3px solid rgba(11,107,79,.28); outline-offset: 3px; }
+.load-more-button:disabled { cursor: wait; opacity: .65; }
 .skeleton { min-height: 180px; border-color: transparent; background: linear-gradient(100deg, #ebe8df 20%, #f8f5ed 45%, #ebe8df 70%); background-size: 300% 100%; animation: shimmer 1.3s infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .error { max-width: 1180px; margin: 20px auto; padding: 28px; text-align: center; border: 1px solid #d6a8a8; border-radius: 16px; background: #fff3f1; }
